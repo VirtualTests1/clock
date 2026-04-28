@@ -109,31 +109,71 @@ class EnhancedClock:
             return "night"
             
     def get_background_colors(self, period):
-        """根据时段获取背景色"""
+        """根据时段获取背景色和元素颜色配置"""
         color_schemes = {
             "morning": {
+                # 背景色
                 "bg": "#87CEEB",
                 "face_start": "#FFFAF0",
                 "face_end": "#FFF5EE",
-                "border": "#CD853F"
+                "border": "#CD853F",
+                # 刻度颜色 - 浅色背景用深色
+                "major_tick": "#2C1810",      # 深棕色 - 小时刻度
+                "minor_tick": "#5C4033",      # 中棕色 - 分钟刻度
+                "tick_shadow": "#A0826D",     # 浅棕色 - 刻度阴影
+                # 数字颜色
+                "number": "#1A0F0A",          # 极深棕色 - 主数字
+                "number_shadow": "#6B5344",   # 中棕色 - 数字阴影
+                # 描边颜色（用于数字和刻度）
+                "stroke": "#FFFFFF"            # 白色描边 - 增加对比度
             },
             "afternoon": {
+                # 背景色
                 "bg": "#FFD700",
                 "face_start": "#FFFACD",
                 "face_end": "#F0E68C",
-                "border": "#DAA520"
+                "border": "#DAA520",
+                # 刻度颜色
+                "major_tick": "#8B4513",      # 鞍棕色
+                "minor_tick": "#CD853F",      # 秘鲁色
+                "tick_shadow": "#DEB887",     # 棕褐色
+                # 数字颜色
+                "number": "#654321",          # 深棕色
+                "number_shadow": "#D2B48C",   # 棕褐色
+                # 描边颜色
+                "stroke": "#FFFFFF"
             },
             "evening": {
+                # 背景色
                 "bg": "#FF6347",
                 "face_start": "#FFE4E1",
                 "face_end": "#FFA07A",
-                "border": "#DC143C"
+                "border": "#DC143C",
+                # 刻度颜色
+                "major_tick": "#8B0000",      # 暗红色
+                "minor_tick": "#CD5C5C",      # 印度红
+                "tick_shadow": "#F08080",     # 浅珊瑚色
+                # 数字颜色
+                "number": "#4A0000",          # 极深红色
+                "number_shadow": "#E9967A",   # 深珊瑚色
+                # 描边颜色
+                "stroke": "#FFFFFF"
             },
             "night": {
+                # 背景色 - 深色背景
                 "bg": "#191970",
                 "face_start": "#2F4F4F",
                 "face_end": "#1C1C1C",
-                "border": "#4682B4"
+                "border": "#4682B4",
+                # 刻度颜色 - 深色背景用浅色
+                "major_tick": "#F0F8FF",      # 爱丽丝蓝 - 浅色
+                "minor_tick": "#B0C4DE",      # 浅钢蓝
+                "tick_shadow": "#4682B4",     # 钢蓝 - 深色阴影
+                # 数字颜色 - 浅色高对比度
+                "number": "#FFFFFF",          # 白色 - 主数字
+                "number_shadow": "#1E3A5F",   # 深蓝色 - 数字阴影（深色背景上的阴影效果）
+                # 描边颜色 - 深色描边增加浅色数字的轮廓
+                "stroke": "#000000"            # 黑色描边
             }
         }
         return color_schemes.get(period, color_schemes["night"])
@@ -238,24 +278,24 @@ class EnhancedClock:
         self.clock_elements.append(element)
         
     def draw_ticks_and_numbers(self):
-        """绘制刻度和数字标度 - 提升清晰度版本"""
+        """绘制刻度和数字标度 - 动态颜色版本"""
         center = self.get_center()
         radius = self.get_clock_radius()
         scale = self.get_scale_factor()
+        colors = self.get_background_colors(self.get_time_period())
         
         for i in range(60):
             angle = math.radians(i * 6 - 90)
             
             # 计算刻度位置
             if i % 5 == 0:
-                # 长刻度（小时刻度）- 更粗、更长、对比度更高
+                # 长刻度（小时刻度）
                 outer_radius = radius - 10 * scale
-                inner_radius = radius - 40 * scale
-                tick_width = 6 * scale
-                tick_color = "#1a1a1a"  # 更深的颜色
+                inner_radius = radius - 45 * scale  # 更长的刻度
+                tick_width = 8 * scale  # 更粗的刻度
                 
-                # 绘制刻度阴影
-                shadow_offset = 2 * scale
+                # 绘制刻度阴影（增加立体感）
+                shadow_offset = 3 * scale
                 shadow_x1 = center["x"] + inner_radius * math.cos(angle) + shadow_offset
                 shadow_y1 = center["y"] + inner_radius * math.sin(angle) + shadow_offset
                 shadow_x2 = center["x"] + outer_radius * math.cos(angle) + shadow_offset
@@ -263,7 +303,7 @@ class EnhancedClock:
                 element = self.canvas.create_line(
                     shadow_x1, shadow_y1, shadow_x2, shadow_y2,
                     width=tick_width,
-                    fill="#888888",
+                    fill=colors["tick_shadow"],
                     capstyle=tk.ROUND
                 )
                 self.clock_elements.append(element)
@@ -276,43 +316,62 @@ class EnhancedClock:
                 element = self.canvas.create_line(
                     x1, y1, x2, y2,
                     width=tick_width,
-                    fill=tick_color,
+                    fill=colors["major_tick"],
                     capstyle=tk.ROUND
                 )
                 self.clock_elements.append(element)
                 
-                # 绘制数字 - 更大、更清晰
-                number_radius = radius - 55 * scale
+                # 绘制数字 - 带描边效果
+                number_radius = radius - 65 * scale
                 num_x = center["x"] + number_radius * math.cos(angle)
                 num_y = center["y"] + number_radius * math.sin(angle)
                 
                 hour_number = (i // 5) if i != 0 else 12
+                font_size = int(22 * scale)
+                font = ("Arial", font_size, "bold")
                 
-                # 数字阴影
-                shadow_offset_num = 2 * scale
+                # 数字描边效果（通过8个方向的偏移绘制）
+                stroke_offset = 2 * scale
+                stroke_directions = [
+                    (-stroke_offset, 0), (stroke_offset, 0),
+                    (0, -stroke_offset), (0, stroke_offset),
+                    (-stroke_offset, -stroke_offset), (stroke_offset, -stroke_offset),
+                    (-stroke_offset, stroke_offset), (stroke_offset, stroke_offset)
+                ]
+                
+                for dx, dy in stroke_directions:
+                    element = self.canvas.create_text(
+                        num_x + dx, num_y + dy,
+                        text=str(hour_number),
+                        font=font,
+                        fill=colors["stroke"]
+                    )
+                    self.clock_elements.append(element)
+                
+                # 数字阴影（增加立体感）
+                shadow_offset_num = 3 * scale
                 element = self.canvas.create_text(
                     num_x + shadow_offset_num, num_y + shadow_offset_num,
                     text=str(hour_number),
-                    font=("Arial", int(20 * scale), "bold"),
-                    fill="#555555"
+                    font=font,
+                    fill=colors["number_shadow"]
                 )
                 self.clock_elements.append(element)
                 
-                # 主数字
+                # 主数字（最上层）
                 element = self.canvas.create_text(
                     num_x, num_y,
                     text=str(hour_number),
-                    font=("Arial", int(20 * scale), "bold"),
-                    fill="#0a0a0a"  # 更深的颜色
+                    font=font,
+                    fill=colors["number"]
                 )
                 self.clock_elements.append(element)
             else:
                 # 短刻度（分钟刻度）
                 outer_radius = radius - 12 * scale
-                inner_radius = radius - 25 * scale
-                tick_width = 3 * scale
-                tick_color = "#4a4a4a"
-            
+                inner_radius = radius - 28 * scale  # 稍长一点
+                tick_width = 4 * scale  # 稍粗一点
+                
                 # 计算刻度端点
                 x1 = center["x"] + inner_radius * math.cos(angle)
                 y1 = center["y"] + inner_radius * math.sin(angle)
@@ -323,7 +382,7 @@ class EnhancedClock:
                 element = self.canvas.create_line(
                     x1, y1, x2, y2,
                     width=tick_width,
-                    fill=tick_color,
+                    fill=colors["minor_tick"],
                     capstyle=tk.ROUND
                 )
                 self.clock_elements.append(element)
@@ -338,12 +397,30 @@ class EnhancedClock:
         self.clock_elements = []
         
     def create_hands(self):
-        """创建时钟指针"""
+        """创建时钟指针 - 高区分度版本"""
         center = self.get_center()
         lengths = self.get_hand_lengths()
         scale = self.get_scale_factor()
         
-        # 清除旧指针
+        # 清除旧指针（包括主体和描边）
+        # 清除描边指针
+        if hasattr(self, 'hour_hand_stroke'):
+            try:
+                self.canvas.delete(self.hour_hand_stroke)
+            except:
+                pass
+        if hasattr(self, 'minute_hand_stroke'):
+            try:
+                self.canvas.delete(self.minute_hand_stroke)
+            except:
+                pass
+        if hasattr(self, 'second_hand_stroke'):
+            try:
+                self.canvas.delete(self.second_hand_stroke)
+            except:
+                pass
+        
+        # 清除主体指针
         if hasattr(self, 'hour_hand'):
             try:
                 self.canvas.delete(self.hour_hand)
@@ -361,60 +438,176 @@ class EnhancedClock:
                 pass
         
         if self.hand_style == "line":
-            # 线条样式指针
-            self.hour_hand = self.canvas.create_line(
-                center["x"], center["y"],
+            # 线条样式指针 - 高区分度设计
+            
+            # ============ 时针设计 ============
+            # 特点：深蓝色、最宽、有白色描边、端点样式不同、有尾部
+            hour_color = "#1A237E"           # 深蓝色 - 与分针的灰色形成强烈对比
+            hour_stroke_color = "#E3F2FD"     # 浅蓝色描边 - 增加轮廓清晰度
+            hour_width = int(14 * scale)      # 最宽 - 视觉上最突出
+            hour_tail_length = 25 * scale     # 尾部长度 - 增加辨识度
+            
+            # 时针描边（更宽的底层）
+            self.hour_hand_stroke = self.canvas.create_line(
+                center["x"], center["y"] + hour_tail_length,
                 center["x"], center["y"] - lengths["hour"],
-                width=int(8 * scale),
-                fill="#222222",
-                capstyle=tk.ROUND,
+                width=int(hour_width + 6 * scale),
+                fill=hour_stroke_color,
+                capstyle=tk.PROJECTING,
+                tags="hour_hand_stroke"
+            )
+            
+            # 时针主体
+            self.hour_hand = self.canvas.create_line(
+                center["x"], center["y"] + hour_tail_length,
+                center["x"], center["y"] - lengths["hour"],
+                width=hour_width,
+                fill=hour_color,
+                capstyle=tk.PROJECTING,
                 tags="hour_hand"
             )
             
-            self.minute_hand = self.canvas.create_line(
-                center["x"], center["y"],
+            # ============ 分针设计 ============
+            # 特点：深灰色、中等宽度、有深色描边、不同端点样式、有尾部
+            minute_color = "#424242"         # 深灰色 - 与时针的蓝色区分
+            minute_stroke_color = "#BDBDBD"   # 浅灰色描边
+            minute_width = int(7 * scale)     # 中等宽度 - 比时针细
+            minute_tail_length = 35 * scale   # 尾部比时针长
+            
+            # 分针描边
+            self.minute_hand_stroke = self.canvas.create_line(
+                center["x"], center["y"] + minute_tail_length,
                 center["x"], center["y"] - lengths["minute"],
-                width=int(5 * scale),
-                fill="#555555",
+                width=int(minute_width + 4 * scale),
+                fill=minute_stroke_color,
+                capstyle=tk.ROUND,
+                tags="minute_hand_stroke"
+            )
+            
+            # 分针主体
+            self.minute_hand = self.canvas.create_line(
+                center["x"], center["y"] + minute_tail_length,
+                center["x"], center["y"] - lengths["minute"],
+                width=minute_width,
+                fill=minute_color,
                 capstyle=tk.ROUND,
                 tags="minute_hand"
             )
             
-            self.second_hand = self.canvas.create_line(
-                center["x"], center["y"],
+            # ============ 秒针设计 ============
+            # 特点：红色、最细、有白色描边、不同端点样式、有平衡尾部
+            second_color = "#D32F2F"         # 鲜艳红色 - 一眼可辨
+            second_stroke_color = "#FFFFFF"   # 白色描边 - 在任何背景上都清晰
+            second_width = int(3 * scale)     # 最细
+            second_tail_length = 50 * scale   # 最长的尾部 - 平衡视觉
+            
+            # 秒针描边
+            self.second_hand_stroke = self.canvas.create_line(
+                center["x"], center["y"] + second_tail_length,
                 center["x"], center["y"] - lengths["second"],
-                width=int(2 * scale),
-                fill="#CC0000",
-                capstyle=tk.ROUND,
+                width=int(second_width + 4 * scale),
+                fill=second_stroke_color,
+                capstyle=tk.BUTT,
+                tags="second_hand_stroke"
+            )
+            
+            # 秒针主体
+            self.second_hand = self.canvas.create_line(
+                center["x"], center["y"] + second_tail_length,
+                center["x"], center["y"] - lengths["second"],
+                width=second_width,
+                fill=second_color,
+                capstyle=tk.BUTT,
                 tags="second_hand"
             )
         else:
-            # 图标样式指针 - 修复：使用多边形但真正旋转
-            self.hour_hand = self.create_icon_hand("#222222", lengths["hour"], "hour")
-            self.minute_hand = self.create_icon_hand("#555555", lengths["minute"], "minute")
-            self.second_hand = self.create_icon_hand("#CC0000", lengths["second"], "second")
+            # 图标样式指针 - 高区分度版本
+            # 时针：深蓝色、宽三角形
+            # 分针：深灰色、中等三角形
+            # 秒针：红色、细三角形
             
-    def create_icon_hand(self, color, length, hand_type):
-        """创建图标样式的指针 - 改进版本"""
+            self.hour_hand = self.create_icon_hand(
+                "#1A237E",      # 深蓝色
+                lengths["hour"], 
+                "hour",
+                tail_length=25 * scale
+            )
+            self.minute_hand = self.create_icon_hand(
+                "#424242",      # 深灰色
+                lengths["minute"], 
+                "minute",
+                tail_length=35 * scale
+            )
+            self.second_hand = self.create_icon_hand(
+                "#D32F2F",      # 红色
+                lengths["second"], 
+                "second",
+                tail_length=50 * scale
+            )
+            
+    def create_icon_hand(self, color, length, hand_type, tail_length=0):
+        """创建图标样式的指针 - 带尾部的高区分度版本"""
         center = self.get_center()
         scale = self.get_scale_factor()
         
-        # 根据指针类型设置宽度
+        # 根据指针类型设置宽度和描边颜色
         if hand_type == "hour":
-            width = 8 * scale
+            width = 12 * scale
+            stroke_color = "#E3F2FD"  # 浅蓝色描边
         elif hand_type == "minute":
-            width = 5 * scale
+            width = 7 * scale
+            stroke_color = "#BDBDBD"  # 浅灰色描边
         else:  # second
-            width = 2 * scale
+            width = 3 * scale
+            stroke_color = "#FFFFFF"  # 白色描边
         
-        # 创建初始角度为12点方向的多边形
+        # 创建初始角度为12点方向的多边形（带尾部）
+        # 形状：箭头形状，带有尾部
         points = [
-            center["x"], center["y"] - length,  # 顶部点
-            center["x"] - width, center["y"],      # 左底部
-            center["x"] + width, center["y"]       # 右底部
+            center["x"], center["y"] - length,                    # 顶部点（指针尖）
+            center["x"] - width, center["y"] - width * 0.3,      # 左肩上
+            center["x"] - width * 0.4, center["y"],                # 左肩下
+            center["x"] - width * 0.2, center["y"] + tail_length, # 左尾
+            center["x"] + width * 0.2, center["y"] + tail_length, # 右尾
+            center["x"] + width * 0.4, center["y"],                # 右肩下
+            center["x"] + width, center["y"] - width * 0.3         # 右肩上
         ]
         
-        # 存储指针信息以便后续更新
+        # 创建描边（底层，稍大）
+        stroke_points = [
+            center["x"], center["y"] - length,
+            center["x"] - width * 1.3, center["y"] - width * 0.3,
+            center["x"] - width * 0.6, center["y"],
+            center["x"] - width * 0.3, center["y"] + tail_length,
+            center["x"] + width * 0.3, center["y"] + tail_length,
+            center["x"] + width * 0.6, center["y"],
+            center["x"] + width * 1.3, center["y"] - width * 0.3
+        ]
+        
+        # 存储描边引用
+        if hand_type == "hour":
+            self.hour_hand_stroke = self.canvas.create_polygon(
+                stroke_points,
+                fill=stroke_color,
+                outline=stroke_color,
+                tags=f"{hand_type}_hand_stroke"
+            )
+        elif hand_type == "minute":
+            self.minute_hand_stroke = self.canvas.create_polygon(
+                stroke_points,
+                fill=stroke_color,
+                outline=stroke_color,
+                tags=f"{hand_type}_hand_stroke"
+            )
+        else:  # second
+            self.second_hand_stroke = self.canvas.create_polygon(
+                stroke_points,
+                fill=stroke_color,
+                outline=stroke_color,
+                tags=f"{hand_type}_hand_stroke"
+            )
+        
+        # 创建主体指针
         hand = self.canvas.create_polygon(
             points,
             fill=color,
@@ -422,7 +615,6 @@ class EnhancedClock:
             tags=f"{hand_type}_hand"
         )
         
-        # 存储指针的长度和类型，以便更新时使用
         return hand
         
     def calculate_hand_endpoint(self, angle, length):
@@ -434,54 +626,148 @@ class EnhancedClock:
         y = center["y"] + length * math.sin(rad)
         return x, y
         
+    def get_hand_tail_length(self, hand_type):
+        """获取指针尾部长度"""
+        scale = self.get_scale_factor()
+        if hand_type == "hour":
+            return 25 * scale
+        elif hand_type == "minute":
+            return 35 * scale
+        else:  # second
+            return 50 * scale
+            
+    def get_hand_width(self, hand_type):
+        """获取指针宽度"""
+        scale = self.get_scale_factor()
+        if hand_type == "hour":
+            return 14 * scale if self.hand_style == "line" else 12 * scale
+        elif hand_type == "minute":
+            return 7 * scale
+        else:  # second
+            return 3 * scale
+            
+    def get_stroke_hand(self, hand_type):
+        """获取描边指针引用"""
+        if hand_type == "hour":
+            return getattr(self, 'hour_hand_stroke', None)
+        elif hand_type == "minute":
+            return getattr(self, 'minute_hand_stroke', None)
+        else:  # second
+            return getattr(self, 'second_hand_stroke', None)
+            
     def update_hand_position(self, hand, angle, length, hand_type):
-        """更新指针位置 - 修复版本"""
+        """更新指针位置 - 支持描边和尾部的完整版本"""
         center = self.get_center()
         scale = self.get_scale_factor()
+        tail_length = self.get_hand_tail_length(hand_type)
+        width = self.get_hand_width(hand_type)
+        stroke_hand = self.get_stroke_hand(hand_type)
+        
+        # 计算旋转角度
+        rad = math.radians(angle - 90)
         
         if self.hand_style == "line":
-            x, y = self.calculate_hand_endpoint(angle, length)
+            # 线条样式指针（带尾部和描边）
+            
+            # 计算起点（尾部）和终点（指针尖）
+            # 尾部在相反方向
+            tail_rad = rad + math.pi  # 相反方向
+            
+            start_x = center["x"] + tail_length * math.cos(tail_rad)
+            start_y = center["y"] + tail_length * math.sin(tail_rad)
+            end_x = center["x"] + length * math.cos(rad)
+            end_y = center["y"] + length * math.sin(rad)
+            
+            # 更新描边（如果存在）
+            if stroke_hand:
+                # 描边需要更宽的宽度
+                self.canvas.coords(
+                    stroke_hand,
+                    start_x, start_y,
+                    end_x, end_y
+                )
+            
+            # 更新主体指针
             self.canvas.coords(
                 hand,
-                center["x"], center["y"],
-                x, y
+                start_x, start_y,
+                end_x, end_y
             )
         else:
-            # 图标指针：计算旋转多边形
-            x, y = self.calculate_hand_endpoint(angle, length)
+            # 图标样式指针（带尾部的复杂多边形）
             
-            # 根据指针类型设置宽度
-            if hand_type == "hour":
-                width = 8 * scale
-            elif hand_type == "minute":
-                width = 5 * scale
-            else:  # second
-                width = 2 * scale
-            
-            # 重新计算多边形点
-            # 这是一个简化的三角形，需要考虑旋转
-            # 我们需要计算三个点在特定角度的位置
-            
-            # 计算旋转后的三个点
-            rad = math.radians(angle - 90)
-            
-            # 顶部点（指针尖）
+            # 计算各个点的位置
+            # 1. 顶部点（指针尖）
             tip_x = center["x"] + length * math.cos(rad)
             tip_y = center["y"] + length * math.sin(rad)
             
-            # 底部两个点（需要垂直于指针方向）
+            # 2. 肩部点（宽度方向）
             perp_rad = rad + math.pi / 2  # 垂直方向
-            base_left_x = center["x"] + width * math.cos(perp_rad)
-            base_left_y = center["y"] + width * math.sin(perp_rad)
-            base_right_x = center["x"] - width * math.cos(perp_rad)
-            base_right_y = center["y"] - width * math.sin(perp_rad)
             
+            # 计算不同位置的宽度比例
+            shoulder_width = width
+            base_width = width * 0.4
+            tail_width = width * 0.2
+            
+            # 左肩上部
+            left_shoulder_x = center["x"] + shoulder_width * math.cos(perp_rad) + length * 0.1 * math.cos(rad)
+            left_shoulder_y = center["y"] + shoulder_width * math.sin(perp_rad) + length * 0.1 * math.sin(rad)
+            
+            # 左肩下部
+            left_base_x = center["x"] + base_width * math.cos(perp_rad)
+            left_base_y = center["y"] + base_width * math.sin(perp_rad)
+            
+            # 左尾部
+            tail_rad = rad + math.pi  # 相反方向
+            left_tail_x = center["x"] + tail_width * math.cos(perp_rad) + tail_length * math.cos(tail_rad)
+            left_tail_y = center["y"] + tail_width * math.sin(perp_rad) + tail_length * math.sin(tail_rad)
+            
+            # 右尾部
+            right_tail_x = center["x"] - tail_width * math.cos(perp_rad) + tail_length * math.cos(tail_rad)
+            right_tail_y = center["y"] - tail_width * math.sin(perp_rad) + tail_length * math.sin(tail_rad)
+            
+            # 右肩下部
+            right_base_x = center["x"] - base_width * math.cos(perp_rad)
+            right_base_y = center["y"] - base_width * math.sin(perp_rad)
+            
+            # 右肩上部
+            right_shoulder_x = center["x"] - shoulder_width * math.cos(perp_rad) + length * 0.1 * math.cos(rad)
+            right_shoulder_y = center["y"] - shoulder_width * math.sin(perp_rad) + length * 0.1 * math.sin(rad)
+            
+            # 主体指针点
             points = [
                 tip_x, tip_y,
-                base_left_x, base_left_y,
-                base_right_x, base_right_y
+                left_shoulder_x, left_shoulder_y,
+                left_base_x, left_base_y,
+                left_tail_x, left_tail_y,
+                right_tail_x, right_tail_y,
+                right_base_x, right_base_y,
+                right_shoulder_x, right_shoulder_y
             ]
             
+            # 描边点（稍大）
+            stroke_scale = 1.3
+            stroke_points = [
+                tip_x, tip_y,
+                center["x"] + shoulder_width * stroke_scale * math.cos(perp_rad) + length * 0.1 * math.cos(rad),
+                center["y"] + shoulder_width * stroke_scale * math.sin(perp_rad) + length * 0.1 * math.sin(rad),
+                center["x"] + base_width * stroke_scale * math.cos(perp_rad),
+                center["y"] + base_width * stroke_scale * math.sin(perp_rad),
+                center["x"] + tail_width * stroke_scale * math.cos(perp_rad) + tail_length * math.cos(tail_rad),
+                center["y"] + tail_width * stroke_scale * math.sin(perp_rad) + tail_length * math.sin(tail_rad),
+                center["x"] - tail_width * stroke_scale * math.cos(perp_rad) + tail_length * math.cos(tail_rad),
+                center["y"] - tail_width * stroke_scale * math.sin(perp_rad) + tail_length * math.sin(tail_rad),
+                center["x"] - base_width * stroke_scale * math.cos(perp_rad),
+                center["y"] - base_width * stroke_scale * math.sin(perp_rad),
+                center["x"] - shoulder_width * stroke_scale * math.cos(perp_rad) + length * 0.1 * math.cos(rad),
+                center["y"] - shoulder_width * stroke_scale * math.sin(perp_rad) + length * 0.1 * math.sin(rad)
+            ]
+            
+            # 更新描边（如果存在）
+            if stroke_hand:
+                self.canvas.coords(stroke_hand, *stroke_points)
+            
+            # 更新主体指针
             self.canvas.coords(hand, *points)
             
     def update_clock(self):
@@ -512,10 +798,20 @@ class EnhancedClock:
         self.update_hand_position(self.minute_hand, minute_angle, lengths["minute"], "minute")
         self.update_hand_position(self.second_hand, second_angle, lengths["second"], "second")
         
-        # 确保指针在最上层
-        self.canvas.tag_raise(self.second_hand)
-        self.canvas.tag_raise(self.minute_hand)
+        # 确保指针层级正确
+        # 从下到上的顺序：时针描边 -> 分针描边 -> 秒针描边 -> 时针主体 -> 分针主体 -> 秒针主体
+        # 这样即使重叠也能区分
+        if hasattr(self, 'hour_hand_stroke'):
+            self.canvas.tag_raise(self.hour_hand_stroke)
+        if hasattr(self, 'minute_hand_stroke'):
+            self.canvas.tag_raise(self.minute_hand_stroke)
+        if hasattr(self, 'second_hand_stroke'):
+            self.canvas.tag_raise(self.second_hand_stroke)
+        
+        # 主体指针在描边之上
         self.canvas.tag_raise(self.hour_hand)
+        self.canvas.tag_raise(self.minute_hand)
+        self.canvas.tag_raise(self.second_hand)
         
         # 更新背景色（每分钟检查一次）
         if now.second == 0:
